@@ -1,29 +1,30 @@
-name: Ingest Wikivoyage guides
-# Runs the ingestion job in GitHub's cloud. Add EMBED_API_KEY, QDRANT_URL and QDRANT_API_KEY as repository secrets.
+name: Update the index
+# Needs three repository secrets: DATABASE_URL, CLOUDFLARE_ACCOUNT_ID and CLOUDFLARE_API_TOKEN (Workers AI permission).
 on:
   workflow_dispatch:
     inputs:
       destinations:
-        description: "Comma-separated Wikivoyage article titles (blank = 24 built-in SE Asia destinations)"
+        description: "Comma-separated Wikivoyage article titles (blank = all 24 built-in destinations)"
         required: false
       country:
-        description: "Country label for destinations not in the built-in list"
+        description: "Country of destinations that are not in the built-in list"
         required: false
   schedule:
     - cron: "0 5 1 * *"   # monthly: travel guides change slowly
+permissions:
+  contents: read
+concurrency:
+  group: ingest
 jobs:
   ingest:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     env:
-      EMBED_API_KEY: ${{ secrets.EMBED_API_KEY }}
-      QDRANT_URL: ${{ secrets.QDRANT_URL }}
-      QDRANT_API_KEY: ${{ secrets.QDRANT_API_KEY }}
-      EMBED_BASE_URL: ${{ vars.EMBED_BASE_URL || 'https://api.voyageai.com/v1' }}
-      EMBED_MODEL: ${{ vars.EMBED_MODEL || 'voyage-3.5-lite' }}
-      EMBED_DIM: ${{ vars.EMBED_DIM || '1024' }}
-      VECTOR_STORE: qdrant
-      COLLECTION: wikivoyage_sea
-      WIKI_USER_AGENT: ${{ vars.WIKI_USER_AGENT || format('jalan-jalan-rag/1.0 (https://github.com/{0})', github.repository) }}
+      DATABASE_URL: ${{ secrets.DATABASE_URL }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      # Optional repository variable: a contact for Wikimedia, such as "my-guides/1.0 (https://example.org)".
+      WIKI_USER_AGENT: ${{ vars.WIKI_USER_AGENT }}
       DESTINATIONS: ${{ github.event.inputs.destinations }}
       COUNTRY: ${{ github.event.inputs.country }}
     steps:
