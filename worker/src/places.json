@@ -1,0 +1,133 @@
+{
+  "countries": {
+    "Cambodia": ["Kemboja", "Kamboja"],
+    "Indonesia": [],
+    "Laos": ["Lao PDR"],
+    "Malaysia": [],
+    "Philippines": ["Filipina"],
+    "Thailand": [],
+    "Vietnam": ["Viet Nam"]
+  },
+  "destinations": {
+    "Kuala Lumpur": {
+      "country": "Malaysia",
+      "aliases": ["KL"],
+      "articles": ["Kuala Lumpur International Airport", "Kuala Lumpur/Botanical Garden", "Kuala Lumpur/Brickfields and Bangsar", "Kuala Lumpur/Diamond Triangle", "Kuala Lumpur/East", "Kuala Lumpur/Golden Triangle", "Kuala Lumpur/North", "Kuala Lumpur/North of City Centre", "Kuala Lumpur/Old City Centre", "Kuala Lumpur/South", "Kuala Lumpur/West"]
+    },
+    "Penang": {
+      "country": "Malaysia",
+      "aliases": ["Pulau Pinang", "George Town", "Batu Ferringhi", "Butterworth", "Taman Negara Pulau Pinang"],
+      "articles": ["George Town (Malaysia)", "Batu Ferringhi"]
+    },
+    "Malacca": {
+      "country": "Malaysia",
+      "aliases": ["Melaka"],
+      "articles": []
+    },
+    "Langkawi": {
+      "country": "Malaysia",
+      "aliases": [],
+      "articles": []
+    },
+    "Ipoh": {
+      "country": "Malaysia",
+      "aliases": [],
+      "articles": []
+    },
+    "Cameron Highlands": {
+      "country": "Malaysia",
+      "aliases": ["Cameron Highland", "Tanah Tinggi Cameron"],
+      "articles": []
+    },
+    "Johor Bahru": {
+      "country": "Malaysia",
+      "aliases": ["JB", "Johor"],
+      "articles": []
+    },
+    "Tioman": {
+      "country": "Malaysia",
+      "aliases": [],
+      "articles": []
+    },
+    "Perhentian Islands": {
+      "country": "Malaysia",
+      "aliases": ["Perhentian", "Perhentians", "Perhentian Island", "Pulau Perhentian", "Kepulauan Perhentian", "Perhentian Kecil", "Perhentian Besar"],
+      "articles": []
+    },
+    "Taman Negara": {
+      "country": "Malaysia",
+      "aliases": [],
+      "articles": []
+    },
+    "Kota Kinabalu": {
+      "country": "Malaysia",
+      "aliases": ["KK", "Sabah", "Taman Negara Kinabalu"],
+      "articles": []
+    },
+    "Kuching": {
+      "country": "Malaysia",
+      "aliases": ["Sarawak", "Bako", "Taman Negara Bako"],
+      "articles": []
+    },
+    "Singapore": {
+      "country": "Singapore",
+      "aliases": ["Singapura", "Sentosa", "SG"],
+      "articles": ["Singapore/Balestier", "Singapore/Bugis", "Singapore/Chinatown", "Singapore/East Coast", "Singapore/Little India", "Singapore/Marina Bay", "Singapore/North and West", "Singapore/Orchard", "Singapore/Riverside", "Singapore/Sentosa and Harbourfront"]
+    },
+    "Bangkok": {
+      "country": "Thailand",
+      "aliases": ["BKK", "Krung Thep"],
+      "articles": ["Bangkok/Dusit", "Bangkok/Khao San Road", "Bangkok/Phahonyothin", "Bangkok/Pratunam", "Bangkok/Ramkhamhaeng", "Bangkok/Ratchadaphisek", "Bangkok/Rattanakosin", "Bangkok/Siam Square", "Bangkok/Silom", "Bangkok/Sukhumvit", "Bangkok/Thonburi", "Bangkok/Yaowarat and Phahurat"]
+    },
+    "Chiang Mai": {
+      "country": "Thailand",
+      "aliases": ["Chiangmai"],
+      "articles": []
+    },
+    "Phuket": {
+      "country": "Thailand",
+      "aliases": ["Patong"],
+      "articles": ["Patong", "Phuket Town"]
+    },
+    "Bali": {
+      "country": "Indonesia",
+      "aliases": ["Ubud", "Kuta", "Seminyak", "Canggu", "Sanur", "Uluwatu"],
+      "articles": ["Ubud", "Kuta", "Seminyak"]
+    },
+    "Yogyakarta": {
+      "country": "Indonesia",
+      "aliases": ["Jogja", "Yogya", "Jogjakarta", "Borobudur", "Prambanan"],
+      "articles": []
+    },
+    "Hanoi": {
+      "country": "Vietnam",
+      "aliases": ["Ha Noi"],
+      "articles": []
+    },
+    "Hoi An": {
+      "country": "Vietnam",
+      "aliases": [],
+      "articles": []
+    },
+    "Ho Chi Minh City": {
+      "country": "Vietnam",
+      "aliases": ["Saigon", "HCMC", "Bandar Ho Chi Minh", "Bandaraya Ho Chi Minh", "Thanh pho Ho Chi Minh"],
+      "articles": []
+    },
+    "Siem Reap": {
+      "country": "Cambodia",
+      "aliases": ["Angkor"],
+      "articles": ["Angkor Archaeological Park"]
+    },
+    "Luang Prabang": {
+      "country": "Laos",
+      "aliases": [],
+      "articles": []
+    },
+    "Manila": {
+      "country": "Philippines",
+      "aliases": [],
+      "articles": ["Manila/Binondo", "Manila/Ermita", "Manila/Intramuros", "Manila/Malate", "Manila/Quiapo", "Manila/Santa Cruz", "Manila/Southeast", "Manila/Tondo and San Nicolas", "Manila/University Belt"]
+    }
+  }
+}
