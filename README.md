@@ -31,6 +31,7 @@ flowchart LR
 - **Districts count as their city.** The listings of Kuala Lumpur, Bangkok, Singapore and Manila are in separate district articles. These are indexed under the city, as are George Town under Penang and Ubud under Bali.
 - **Search runs inside Postgres**, in the function `wikivoyage_sea_search`. The Worker calls it once per question and drops passages that are too far from the question. If nothing is left, the page says so and no answer is written.
 - **Answers** come from low-cost hosted models on Cloudflare Workers AI and are streamed. They are told to use only the passages found, to cite each one, and to reply in the language of the question.
+- **Places in the answer get a pin on the map.** The page looks for the names of Wikivoyage's listings in the answer. Their positions are in `worker/public/places`, written by `python -m app.places`, so the search index holds none. A place without a position in the guide gets no pin.
 
 ## Data source and licence
 
@@ -39,6 +40,8 @@ flowchart LR
 - Requests are made one at a time, 6.5 seconds apart, because Wikimedia allows 10 a minute to clients that do not name a contact. They wait when Wikimedia asks them to. [Its etiquette](https://www.mediawiki.org/wiki/API:Etiquette) asks for a contact: set `WIKI_USER_AGENT` to add yours.
 
 The index held 74 articles in 10,338 passages when measured on 23 December 2026 (3.3 million characters of guide text).
+
+The map is drawn by [MapLibre](https://maplibre.org) from the free public tiles of [OpenFreeMap](https://openfreemap.org), with data © OpenStreetMap contributors. It needs no key. Visitors' browsers load the tiles from `tiles.openfreemap.org` directly; without them the page still answers.
 
 ## Set it up yourself
 
@@ -88,4 +91,4 @@ Both run offline. The Worker tests apply `db/schema.sql` to an in-memory Postgre
 
 ## Licence
 
-MIT for the code. The fonts in `worker/public/fonts` have their own licence, included there. Guide text is CC BY-SA 4.0, by Wikivoyage contributors.
+MIT for the code. The fonts in `worker/public/fonts` and MapLibre in `worker/public/vendor` have their own licences, included there. Guide text and the positions in `worker/public/places` are CC BY-SA 4.0, by Wikivoyage contributors.
