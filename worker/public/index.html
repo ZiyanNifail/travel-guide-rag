@@ -5,15 +5,15 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Jalan-Jalan: ask travel guides to Malaysia and Southeast Asia</title>
   <meta name="description" content="Ask a travel question in English or Malay and get an answer from Wikivoyage's guides to Malaysia and Southeast Asia, with links to the exact sections it came from.">
-  <meta name="theme-color" content="#c2410c">
+  <meta name="theme-color" content="#9fd6df">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
-  <link rel="preload" href="/fonts/atkinson-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/bricolage-grotesque-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/styles.css">
   <link rel="stylesheet" href="/site.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body data-app="jalan-jalan" data-unit="travel guides">
-  <header class="field">
+  <header class="card">
     <div class="bar">
       <h1><a href="/">Jalan-Jalan</a></h1>
       <p id="stats"></p>
@@ -23,32 +23,43 @@
       </details>
     </div>
     <form id="ask">
-      <label for="question">Ask about travel in Malaysia and Southeast Asia, in English or Malay</label>
-      <textarea id="question" name="question" rows="1" minlength="3" maxlength="1000" required
-        enterkeyhint="send" placeholder="Type your question"></textarea>
+      <div class="box">
+        <label for="question" class="hush">Your question about travel in Malaysia and Southeast Asia</label>
+        <textarea id="question" name="question" rows="1" minlength="3" maxlength="1000" required
+          enterkeyhint="send" placeholder="Where to? Ask in English or Malay"></textarea>
+        <button id="submit">Ask</button>
+      </div>
+      <div class="progress" hidden></div>
       <div class="controls">
         <label class="pick" hidden>Country <select name="country"><option value="">Any country</option></select></label>
         <label class="pick" hidden>Destination <select name="destination"><option value="">Any destination</option></select></label>
         <label class="pick" hidden>Topic <select name="section"><option value="">Any topic</option></select></label>
-        <button id="submit">Ask</button>
       </div>
     </form>
-    <div class="progress" hidden></div>
   </header>
 
-  <main>
+  <section id="map" aria-label="Map">
+    <div id="canvas"></div>
+    <div id="zoom" hidden>
+      <button type="button" aria-label="Zoom in">+</button>
+      <button type="button" aria-label="Zoom out">&minus;</button>
+    </div>
+    <p id="credit"><a href="https://openfreemap.org">OpenFreeMap</a> <a href="https://www.openmaptiles.org/">© OpenMapTiles</a> Data from <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a></p>
+  </section>
+
+  <main class="card">
     <noscript><p class="notice">This page needs JavaScript to send your question.</p></noscript>
     <section id="start">
-      <h2>Questions to try</h2>
+      <h2>Pick a place on the map, or start with one of these</h2>
       <ul class="examples">
         <li><button type="button">Plan a 3-day food trip in Penang on a budget.</button></li>
         <li><button type="button">How do I get from KLIA to Kuala Lumpur city centre, and how much does it cost?</button></li>
         <li><button type="button">KL or Malacca for a weekend with kids?</button></li>
-        <li><button type="button">Apa yang menarik untuk dilawati di Kuching?</button></li>
+        <li><button type="button" lang="ms">Apa yang menarik untuk dilawati di Kuching?</button></li>
       </ul>
     </section>
     <div id="result" hidden>
-      <article aria-labelledby="status">
+      <article aria-label="Answer">
         <p id="status" role="status"></p>
         <div id="answer" class="prose"></div>
         <div id="tables"></div>
@@ -56,7 +67,7 @@
         <button id="copy" type="button" class="quiet" hidden>Copy answer</button>
       </article>
       <aside id="sources" aria-label="Sources" hidden>
-        <h2>Sources</h2>
+        <h2>From these guides</h2>
         <ol id="cited"></ol>
         <details id="uncited" hidden>
           <summary></summary>
@@ -64,11 +75,10 @@
         </details>
       </aside>
     </div>
+    <footer>
+      <p>Travel content from <a href="https://en.wikivoyage.org">Wikivoyage</a> contributors, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; answers adapted from it are shared under the same licence. Each answer links to its source articles. Prices and hours change: check before you go.</p>
+      <p>Answers are written by AI and can be wrong. Check the linked source before you rely on one.</p>
+    </footer>
   </main>
-
-  <footer>
-    <p>Travel content from <a href="https://en.wikivoyage.org">Wikivoyage</a> contributors, licensed <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; answers adapted from it are shared under the same licence. Each answer links to its source articles. Prices and hours change: check before you go.</p>
-    <p>Answers are written by AI and can be wrong. Check the linked source before you rely on one.</p>
-  </footer>
 </body>
 </html>
