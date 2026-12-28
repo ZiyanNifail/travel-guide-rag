@@ -5,6 +5,7 @@ import { AppError } from "./core/http";
 import type { AppSpec, Env, Hit, Stats } from "./core/types";
 import { live, liveNote } from "./live";
 import { countryOf, scope } from "./places";
+import { transit, transitNote } from "./transit";
 
 const TABLE = "wikivoyage_sea";
 /** Divides evenly between two, three or four places. With the text around each passage this is about 2,500 tokens. */
@@ -27,6 +28,7 @@ For safety, visas or health, also tell travellers to check official government a
     }
     const { places } = scope(question, filters);
     const addLive = live(question, filters);
+    const timetables = transit(env, question, filters);
     const [vector] = await embedTexts(env, [question]);
     const hits = await rpc<Hit[]>(env, `${TABLE}_search`, {
       query_embedding: vectorText(vector!), match_count: PASSAGES, filter: filters, places: places.length ? places : [{}],
@@ -37,14 +39,14 @@ For safety, visas or health, also tell travellers to check official government a
       const limit = filters.destination ?? filters.country;
       throw new AppError(400, "bad_request", `The filter is set to ${limit}, so nothing about ${missed} was searched. Change the filter to ask about ${missed}.`);
     }
-    return addLive(found);
+    return [...await timetables, ...await addLive(found)];
   },
   /** When the visitor's filter leaves out a place they ask about, the answer has to say so. Live sources need a word too. */
   note(question, filters) {
     const missed = scope(question, filters).outside.join(", ");
     const limit = filters.destination ?? filters.country;
     const limited = missed && `The visitor's filter limited this search to ${limit}, so nothing about ${missed} was searched. Say that in your first sentence, then answer for ${limit}.`;
-    return [limited, liveNote(question, filters)].filter(Boolean).join("\n\n");
+    return [limited, liveNote(question, filters), transitNote(question, filters)].filter(Boolean).join("\n\n");
   },
   card: ({ metadata: m }) => ({ destination: m.destination, country: m.country, heading: m.heading }),
   context: ({ content, metadata }) => (metadata.context as string | undefined) ?? content,
