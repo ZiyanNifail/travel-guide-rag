@@ -10,7 +10,7 @@ from .pipeline import run_ingest
 from .sources import PLACES, articles, chunk_article, fetch_documents
 from .store import PgStore
 
-TABLE = "wikivoyage_sea"
+TABLE = "wikivoyage_sea_next"  # PREVIEW ONLY: put back before merging
 
 
 def main(argv: list[str] | None = None) -> None:
