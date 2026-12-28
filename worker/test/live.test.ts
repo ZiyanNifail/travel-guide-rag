@@ -107,30 +107,30 @@ describe("exchange rates", () => {
   it("shows every neighbour's money when no place is named", () => expect(currencies("What is the exchange rate today?", {}).length).toBe(8));
 
   it.each([
-    ["Pad thai 40-60 baht", "THB", 8, "Pad thai 40-60 baht (≈ RM 5 to 7.50)"],
-    ["tuk-tuk ฿100, bus 1,200 baht, THB 2,500.", "THB", 8, "tuk-tuk ฿100 (≈ RM 12.50), bus 1,200 baht (≈ RM 150), THB 2,500 (≈ RM 313)."],
-    ["VND50k or 50.000 dong", "VND", 6250, "VND50k (≈ RM 8) or 50.000 dong (≈ RM 8)"],
-    ["150,000–170,000 dong, 2 million VND", "VND", 6250, "150,000–170,000 dong (≈ RM 24 to 27.20), 2 million VND (≈ RM 320)"],
-    ["Rp 50,000-75,000", "IDR", 5000, "Rp 50,000-75,000 (≈ RM 10 to 15)"],
-    ["40 baht 5 minutes away, 15 THB 2 km on, bus 12, THB 16", "THB", 8, "40 baht (≈ RM 5) 5 minutes away, 15 THB (≈ RM 1.88) 2 km on, bus 12, THB 16 (≈ RM 2)"],
-    ["Rooms VND 50,000 - VND 60,000", "VND", 5000, "Rooms VND 50,000 - VND 60,000 (≈ RM 10 to 12)"],
-    ["Cake 25-30,000 dong", "VND", 5000, "Cake 25-30,000 dong (≈ RM 5 to 6)"],
-    ["Room 500-1,000 baht", "THB", 8, "Room 500-1,000 baht (≈ RM 62.50 to 125)"],
+    ["Pad thai 40-60 baht", "THB", 8, "Pad thai 40-60 baht (≈RM 5 to 7.50)"],
+    ["tuk-tuk ฿100, bus 1,200 baht, THB 2,500.", "THB", 8, "tuk-tuk ฿100 (≈RM 12.50), bus 1,200 baht (≈RM 150), THB 2,500 (≈RM 313)."],
+    ["VND50k or 50.000 dong", "VND", 6250, "VND50k (≈RM 8) or 50.000 dong (≈RM 8)"],
+    ["150,000–170,000 dong, 2 million VND", "VND", 6250, "150,000–170,000 dong (≈RM 24 to 27.20), 2 million VND (≈RM 320)"],
+    ["Rp 50,000-75,000", "IDR", 5000, "Rp 50,000-75,000 (≈RM 10 to 15)"],
+    ["40 baht 5 minutes away, 15 THB 2 km on, bus 12, THB 16", "THB", 8, "40 baht (≈RM 5) 5 minutes away, 15 THB (≈RM 1.88) 2 km on, bus 12, THB 16 (≈RM 2)"],
+    ["Rooms VND 50,000 - VND 60,000", "VND", 5000, "Rooms VND 50,000 - VND 60,000 (≈RM 10 to 12)"],
+    ["Cake 25-30,000 dong", "VND", 5000, "Cake 25-30,000 dong (≈RM 5 to 6)"],
+    ["Room 500-1,000 baht", "THB", 8, "Room 500-1,000 baht (≈RM 62.50 to 125)"],
     ["Open 9-17, bus 40, 12 bahtinov", "THB", 8, "Open 9-17, bus 40, 12 bahtinov"],
   ])("writes ringgit beside the prices: %s", (text, code, rate, expected) => expect(inRinggit(text, code, rate)).toBe(expected));
 
   it("takes a plain dollar sign as the money of the place", async () => {
-    expect(inRinggit("US$2, S$20, $3", "USD", 0.25, true)).toBe("US$2 (≈ RM 8), S$20, $3 (≈ RM 12)");
+    expect(inRinggit("US$2, S$20, $3", "USD", 0.25, true)).toBe("US$2 (≈RM 8), S$20, $3 (≈RM 12)");
     vi.stubGlobal("fetch", services());
     const [, laksa] = await live("Cheap food in Singapore?", {})([guide("Laksa $5", "Singapore")]);
-    expect(laksa!.metadata.context).toBe("Laksa $5 (≈ RM 16)");
+    expect(laksa!.metadata.context).toBe("Laksa $5 (≈RM 16)");
   });
 
   it("converts the amounts in the question", async () => {
     vi.stubGlobal("fetch", services());
     const [source] = await live("Is RM100 a day enough in Bangkok? The hotel is 500 baht.", {})([]);
     expect(source!.content).toContain("RM 1 = 8 baht (THB). RM 100 = 800 baht; 10 baht = RM 1.25.");
-    expect(source!.content).toContain("The hotel is 500 baht (≈ RM 62.50).");
+    expect(source!.content).toContain("The hotel is 500 baht (≈RM 62.50).");
     expect(source!.metadata.heading).toBe("Central bank rates, 2026-12-28");
   });
 });
@@ -149,7 +149,7 @@ describe("answering", () => {
   it("puts the live sources first and tells the model how to use them", async () => {
     const { titles, system, user } = await run("How much is food in Bangkok, and will it rain tomorrow?");
     expect(titles).toEqual(["Weather forecast for Bangkok", "Exchange rates to the ringgit", "Bangkok"]);
-    expect(user).toContain("Pad thai 40 baht (≈ RM 5), tour US$10 (≈ RM 40)");
+    expect(user).toContain("Pad thai 40 baht (≈RM 5), tour US$10 (≈RM 40)");
     expect(system).toContain("\"Weather forecast\" are live");
     expect(system).toContain("ringgit value in brackets");
   });

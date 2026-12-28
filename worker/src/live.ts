@@ -218,7 +218,7 @@ const lookup = (code: string, plainDollar: boolean) => {
 const lookups = new Map<string, ReturnType<typeof lookup>>();
 
 /** Writes the ringgit after every price that a text gives in one currency, because the model is poor at sums.
- *  "40-60 baht" becomes "40-60 baht (≈ RM 5 to 7.50)", and "VND 50k" is read as 50,000.
+ *  "40-60 baht" becomes "40-60 baht (≈RM 5 to 7.50)", and "VND 50k" is read as 50,000.
  *  It looks around each currency word, not at every number: a free Worker has 10 ms for a whole question. */
 export function inRinggit(text: string, code: string, rate: number, plainDollar = false): string {
   const key = code + plainDollar;
@@ -242,7 +242,7 @@ export function inRinggit(text: string, code: string, rate: number, plainDollar 
     if (to && from < 1000 && from * 1000 <= to) from *= 1000; // "25-30,000 dong"
     const values = [from, ...(to ? [to] : [])].map((n) => amount(n / rate));
     const stop = leads ? end + price[0].length : end;
-    out += `${text.slice(done, stop)} (≈ RM ${values.join(" to ")})`;
+    out += `${text.slice(done, stop)} (≈RM ${values.join(" to ")})`;
     done = stop;
   }
   return out + text.slice(done);
@@ -296,10 +296,10 @@ export function live(question: string, filters: Filters): (hits: Hit[]) => Promi
 export function liveNote(question: string, filters: Filters): string {
   const notes: string[] = [];
   if (wantsForecast(question) && towns(question, filters).length) {
-    notes.push("Sources titled \"Weather forecast\" are live. Use them for the days they list, name the day, and suit any plan to them. They say nothing about later dates: say so if asked. Do not call them out of date. Without such a source, say that the forecast could not be loaded.");
+    notes.push("Sources titled \"Weather forecast\" are live. Use them for the days they list, name the day, and suit any plan to them. Suggest only places whose hours in the sources include that weekday. They say nothing about later dates: say so if asked. Do not call them out of date. Without such a source, say that the forecast could not be loaded.");
   }
   if (currencies(question, filters).length) {
-    notes.push("Every price in foreign money must be followed by its ringgit value in brackets, in any language, such as 40 baht (≈ RM 5). The sources already give it beside each price: copy both. Cite the source titled \"Exchange rates\" once. Its rates are from today or the last working day.");
+    notes.push("Every price in foreign money must be followed by its ringgit value in brackets, in any language, such as 40 baht (≈RM 5). The sources already give it beside each price: copy both. Cite the source titled \"Exchange rates\" once. Its rates are from today or the last working day.");
   }
   return notes.join("\n");
 }
