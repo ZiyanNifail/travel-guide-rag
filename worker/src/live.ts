@@ -6,7 +6,6 @@ import { scope } from "./places";
 
 const TIMEOUT_MS = 3_000;
 const MOST_FORECASTS = 4;
-const MOST_CONVERSIONS = 24;
 
 const has = (text: string, words: string, flags = "iu") => new RegExp(`(?<![\\p{L}\\p{N}])(?:${words})(?![\\p{L}\\p{N}])`, flags).test(text);
 
@@ -190,8 +189,8 @@ export function currencies(question: string, filters: Filters): string[] {
   return all.length || !asksRate ? all : [...new Set(Object.values(SPENT).flat())];
 }
 
-type Rates = Record<string, number>;
-const loadRates = () => load<{ date: string; quote: string; rate: number }[], { date: string; rates: Rates }>(
+interface Table { date: string; rates: Record<string, number> }
+const loadRates = () => load<{ date: string; quote: string; rate: number }[], Table>(
   `https://api.frankfurter.dev/v2/rates?base=MYR&quotes=${Object.keys(CURRENCIES).join()}`,
   (rows) => ({ date: rows.map((r) => r.date).sort()[0] ?? "", rates: Object.fromEntries(rows.filter((r) => r.rate > 0).map((r) => [r.quote, r.rate])) }), 60);
 
@@ -201,33 +200,37 @@ const amount = (value: number): string =>
 const NUMBER = "\\d{1,3}(?:[.,]\\d{3})+|\\d+(?:\\.\\d{1,2})?";
 const SCALE: Record<string, number> = { k: 1e3, thousand: 1e3, ribu: 1e3, million: 1e6, juta: 1e6 };
 
-/** The prices a text gives in one currency, as numbers. "50-80 baht" has two and "VND 50k" is 50,000. */
-export function prices(text: string, code: string, plainDollar = false): number[] {
+const FULL = new RegExp("^\\d{1,3}([.,]\\d{3})+$");
+const number = (digits: string, scale = "") =>
+  Number(FULL.test(digits) ? digits.replace(/[.,]/g, "") : digits) * (SCALE[scale.toLowerCase()] ?? 1);
+
+/** Writes the ringgit after every price that a text gives in one currency, because the model is poor at sums.
+ *  "40-60 baht" becomes "40-60 baht (about RM 5 to 7.50)", and "VND 50k" is read as 50,000. */
+export function inRinggit(text: string, code: string, rate: number, plainDollar = false): string {
   const { words, signs } = CURRENCIES[code]!;
   const mark = [words, signs, ...(plainDollar ? ["(?<![A-Za-z])\\$"] : [])].filter(Boolean).join("|");
   const some = `(${NUMBER})\\s?(k|thousand|ribu|million|juta)?(?![\\p{L}\\d])`;
   const pair = `${some}(?:\\s?(?:-|–|to|hingga)\\s?(?:${mark})?\\s?${some})?`;
   const before = new RegExp(`(?<![\\p{L}\\p{N}])(?:${mark})\\s?${pair}`, "giu");
   const after = new RegExp(`(?<![\\p{L}\\p{N}.,])${pair}\\s?(?:${mark})(?![\\p{L}\\p{N}])`, "giu");
-  const read = (digits?: string, scale?: string) =>
-    digits ? [Number(/^\d{1,3}([.,]\d{3})+$/.test(digits) ? digits.replace(/[.,]/g, "") : digits) * (SCALE[scale?.toLowerCase() ?? ""] ?? 1)] : [];
-  return [...text.matchAll(before), ...text.matchAll(after)].flatMap(([, a, aScale, b, bScale]) => [...read(a, aScale ?? bScale), ...read(b, bScale)]).filter((n) => n > 0);
+  const add = (price: string, low: string, lowScale?: string, high?: string, highScale?: string) => {
+    const values = [number(low, lowScale ?? highScale), ...(high ? [number(high, highScale)] : [])].map((n) => amount(n / rate));
+    return `${price} (about RM ${values.join(" to ")})`;
+  };
+  return text.replace(before, add).replace(after, add);
 }
 
-/** The model is poor at sums, so every price it can see is converted here. */
-function rateSource(codes: string[], { date, rates }: { date: string; rates: Rates }, question: string, hits: Hit[]): Hit | null {
-  const known = codes.filter((code) => rates[code]);
-  if (!known.length) return null;
-  const inRinggit = [...question.matchAll(/(?<![\p{L}\p{N}])(?:RM|MYR)\s?(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s?ringgit/giu)].map((m) => Number((m[1] ?? m[2])!.replaceAll(",", "")));
-  const lines = known.map((code) => {
+function rateSource(codes: string[], { date, rates }: Table, question: string): Hit {
+  const ringgit = [...question.matchAll(/(?<![\p{L}\p{N}])(?:RM|MYR)\s?(\d[\d,]*(?:\.\d+)?)|(\d[\d,]*(?:\.\d+)?)\s?ringgit/giu)]
+    .map((m) => Number((m[1] ?? m[2])!.replaceAll(",", "")));
+  const lines = codes.map((code) => {
     const { name } = CURRENCIES[code]!;
     const rate = rates[code]!;
     const round = 10 ** Math.max(0, Math.ceil(Math.log10(rate)));
-    const show = (n: number) => `${amount(n)} ${name} = RM ${amount(n / rate)}`;
-    const seen = hits.flatMap((hit) => prices(String(hit.metadata.context ?? hit.content), code, code === (hit.metadata.country === "Singapore" ? "SGD" : "USD")));
-    const listed = [...new Set([...prices(question, code, code === "USD"), round, ...seen])].slice(0, MOST_CONVERSIONS);
-    return `RM 1 = ${amount(rate)} ${name} (${code}). ${[...inRinggit.map((n) => `RM ${amount(n)} = ${amount(n * rate)} ${name}`), ...listed.map(show)].join("; ")}.`;
+    return `RM 1 = ${amount(rate)} ${name} (${code}). ${[...ringgit.map((n) => `RM ${amount(n)} = ${amount(n * rate)} ${name}`), `${amount(round)} ${name} = RM ${amount(round / rate)}`].join("; ")}.`;
   });
+  const asked = codes.reduce((text, code) => inRinggit(text, code, rates[code]!, code === "USD" && !codes.includes("SGD")), question);
+  if (asked !== question) lines.push(`The question with its prices in ringgit: ${asked}`);
   return {
     id: "rates", score: 1,
     content: `Exchange rates to the ringgit | From Frankfurter\nMiddle rates from central banks on ${date}. Money changers and cards give a little less.\n${lines.join("\n")}`,
@@ -235,16 +238,28 @@ function rateSource(codes: string[], { date, rates }: { date: string; rates: Rat
   };
 }
 
+/** The passage as the model reads it, with ringgit beside each price. The card keeps the guide's own words. */
+function priced(hit: Hit, codes: string[], { rates }: Table): Hit {
+  const dollar = hit.metadata.country === "Singapore" ? "SGD" : "USD";
+  const text = String(hit.metadata.context ?? hit.content);
+  const context = codes.reduce((so, code) => inRinggit(so, code, rates[code]!, code === dollar), text);
+  return { ...hit, metadata: { ...hit.metadata, context } };
+}
+
 // ---- Both ----
 
-/** Starts loading what the question needs. Call the result with the guide passages, whose prices are then converted. */
+/** Starts loading what the question needs. Call the result with the guide passages to get every source, live ones first. */
 export function live(question: string, filters: Filters): (hits: Hit[]) => Promise<Hit[]> {
   const weather = Promise.all(wantsForecast(question) ? towns(question, filters).map(forecast) : []);
   const codes = currencies(question, filters);
   const rates = codes.length ? loadRates() : Promise.resolve(null);
   return async (hits) => {
     const [forecasts, table] = await Promise.all([weather, rates]);
-    return [...forecasts, table && rateSource(codes, table, question, hits)].filter((hit) => hit !== null);
+    const known = codes.filter((code) => table?.rates[code]);
+    return [
+      ...forecasts.filter((hit) => hit !== null),
+      ...(table && known.length ? [rateSource(known, table, question), ...hits.map((hit) => priced(hit, known, table))] : hits),
+    ];
   };
 }
 
@@ -255,7 +270,7 @@ export function liveNote(question: string, filters: Filters): string {
     notes.push("Sources titled \"Weather forecast\" are live. Use them for the days they list, name the day, and suit any plan to them. They say nothing about later dates: say so if asked. Without such a source, say that the forecast could not be loaded.");
   }
   if (currencies(question, filters).length) {
-    notes.push("The source titled \"Exchange rates\" is live. After each price in foreign money that you give, add its value in ringgit in brackets, such as (about RM 12), copied from that source's list, and cite that source once.");
+    notes.push("Every price in foreign money must be followed by its ringgit value in brackets, in any language, such as 40 baht (about RM 5). The sources already give it beside each price: copy both. Cite the source titled \"Exchange rates\" once. Its rates are from today or the last working day.");
   }
   return notes.join("\n");
 }

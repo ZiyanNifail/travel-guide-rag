@@ -36,7 +36,7 @@ For safety, visas or health, also tell travellers to check official government a
       const limit = filters.destination ?? filters.country;
       throw new AppError(400, "bad_request", `The filter is set to ${limit}, so nothing about ${missed} was searched. Change the filter to ask about ${missed}.`);
     }
-    return [...await addLive(found), ...found];
+    return addLive(found);
   },
   /** When the visitor's filter leaves out a place they ask about, the answer has to say so. Live sources need a word too. */
   note(question, filters) {

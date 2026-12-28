@@ -2,7 +2,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import index from "../public/places/index.json";
 import places from "../src/places.json";
 import worker from "../src/index";
-import { currencies, days, forget, live, liveNote, prices, wantsForecast } from "../src/live";
+import { currencies, days, forget, inRinggit, live, liveNote, wantsForecast } from "../src/live";
 import { ask, ctx, events, fakeAi, fakeEnv, hit, modelStream, route } from "./helpers";
 
 const NOW = Date.parse("2026-12-28T06:00:00Z"); // a Monday, 2 pm in Malaysia
@@ -106,24 +106,28 @@ describe("exchange rates", () => {
 
   it("shows every neighbour's money when no place is named", () => expect(currencies("What is the exchange rate today?", {}).length).toBe(8));
 
-  it("reads prices the way guides write them", () => {
-    expect(prices("Pad thai 40-60 baht, tuk-tuk ฿100, bus 1,200 baht, THB 2,500", "THB")).toEqual([100, 2500, 40, 60, 1200]);
-    expect(prices("VND50k, 50.000 dong, 2 million VND, US$1.50", "VND")).toEqual([50_000, 50_000, 2_000_000]);
-    expect(prices("Rp 50,000-75,000", "IDR")).toEqual([50_000, 75_000]);
-    expect(prices("US$1.50, S$20, $3", "USD", true)).toEqual([1.5, 3]);
-  });
-
-  it("converts the prices in the question and in the guides", async () => {
-    vi.stubGlobal("fetch", services());
-    const [source] = await live("Is RM100 a day enough for food in Bangkok?", {})([guide("Pad thai 40 baht, dinner 1,200 baht")]);
-    expect(source!.content).toContain("RM 1 = 8 baht (THB). RM 100 = 800 baht; 10 baht = RM 1.25; 40 baht = RM 5; 1,200 baht = RM 150.");
-    expect(source!.metadata.heading).toBe("Central bank rates, 2026-12-28");
-  });
+  it.each([
+    ["Pad thai 40-60 baht", "THB", 8, "Pad thai 40-60 baht (about RM 5 to 7.50)"],
+    ["tuk-tuk ฿100, bus 1,200 baht, THB 2,500.", "THB", 8, "tuk-tuk ฿100 (about RM 12.50), bus 1,200 baht (about RM 150), THB 2,500 (about RM 313)."],
+    ["VND50k or 50.000 dong", "VND", 6250, "VND50k (about RM 8) or 50.000 dong (about RM 8)"],
+    ["150,000–170,000 dong, 2 million VND", "VND", 6250, "150,000–170,000 dong (about RM 24 to 27.20), 2 million VND (about RM 320)"],
+    ["Rp 50,000-75,000", "IDR", 5000, "Rp 50,000-75,000 (about RM 10 to 15)"],
+    ["Open 9-17, bus 40, 12 bahtinov", "THB", 8, "Open 9-17, bus 40, 12 bahtinov"],
+  ])("writes ringgit beside the prices: %s", (text, code, rate, expected) => expect(inRinggit(text, code, rate)).toBe(expected));
 
   it("takes a plain dollar sign as the money of the place", async () => {
+    expect(inRinggit("US$2, S$20, $3", "USD", 0.25, true)).toBe("US$2 (about RM 8), S$20, $3 (about RM 12)");
     vi.stubGlobal("fetch", services());
-    const [source] = await live("Cheap food in Singapore?", {})([guide("Laksa $5", "Singapore")]);
-    expect(source!.content).toContain("5 Singapore dollars = RM 16");
+    const [, laksa] = await live("Cheap food in Singapore?", {})([guide("Laksa $5", "Singapore")]);
+    expect(laksa!.metadata.context).toBe("Laksa $5 (about RM 16)");
+  });
+
+  it("converts the amounts in the question", async () => {
+    vi.stubGlobal("fetch", services());
+    const [source] = await live("Is RM100 a day enough in Bangkok? The hotel is 500 baht.", {})([]);
+    expect(source!.content).toContain("RM 1 = 8 baht (THB). RM 100 = 800 baht; 10 baht = RM 1.25.");
+    expect(source!.content).toContain("The hotel is 500 baht (about RM 62.50).");
+    expect(source!.metadata.heading).toBe("Central bank rates, 2026-12-28");
   });
 });
 
@@ -141,15 +145,15 @@ describe("answering", () => {
   it("puts the live sources first and tells the model how to use them", async () => {
     const { titles, system, user } = await run("How much is food in Bangkok, and will it rain tomorrow?");
     expect(titles).toEqual(["Weather forecast for Bangkok", "Exchange rates to the ringgit", "Bangkok"]);
-    expect(user).toContain("40 baht = RM 5");
+    expect(user).toContain("Pad thai 40 baht (about RM 5)");
     expect(system).toContain("\"Weather forecast\" are live");
-    expect(system).toContain("\"Exchange rates\" is live");
+    expect(system).toContain("ringgit value in brackets");
   });
 
   it("asks no service for any other question", async () => {
     const { titles, system, hosts } = await run("Which temples should I see in Bangkok?");
     expect([titles, hosts]).toEqual([["Bangkok"], ["db.test"]]);
-    expect(system).not.toContain("live");
+    expect(system).not.toMatch(/live|ringgit/);
     expect(liveNote("Which temples should I see in Bangkok?", {})).toBe("");
   });
 
