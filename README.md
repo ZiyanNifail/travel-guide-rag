@@ -43,6 +43,11 @@ The index held 74 articles in 10,338 passages when measured on 23 December 2026 
 
 The map is drawn by [MapLibre](https://maplibre.org) from the free public tiles of [OpenFreeMap](https://openfreemap.org), with data © OpenStreetMap contributors. It needs no key. Visitors' browsers load the tiles from `tiles.openfreemap.org` directly; without them the page still answers.
 
+Two live sources are added to an answer when the question calls for them (`worker/src/live.ts`). Neither needs a key, and without them the site answers from the guides alone:
+
+- **Weather**: up to nine days for every destination, from [MET Norway's Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its hourly figures are summed up by local day. [Its terms](https://api.met.no/doc/TermsOfService) ask that a site names itself in the `user-agent` and keeps replies until they expire.
+- **Exchange rates**: ringgit against 11 currencies, from central banks through [Frankfurter](https://frankfurter.dev). The Worker does the sums, so that the language model only copies them.
+
 ## Set it up yourself
 
 You need a [Supabase](https://supabase.com) project, a [Cloudflare](https://dash.cloudflare.com) account and Node 24.
