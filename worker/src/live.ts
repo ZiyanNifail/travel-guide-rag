@@ -297,7 +297,7 @@ export function live(question: string, filters: Filters): (hits: Hit[]) => Promi
 export function liveNote(question: string, filters: Filters): string {
   const notes: string[] = [];
   if (wantsForecast(question) && towns(question, filters).length) {
-    notes.push("Sources titled \"Weather forecast\" are live. Use them for the days they list, name the day, and suit any plan to them. Suggest only places whose hours in the sources include that weekday. For a later date, say that the forecast does not reach it yet, then give what the guides say about the usual weather. Do not call them out of date. Without such a source, say that the forecast could not be loaded.");
+    notes.push("Sources titled \"Weather forecast\" are live. Use them for the days they list, name the day, and suit any plan to them. Leave out places that open only on other days, such as a weekend market on a Tuesday. For a later date, say that the forecast does not reach it yet, then give what the guides say about the usual weather. Do not call them out of date. Without such a source, say that the forecast could not be loaded.");
   }
   if (currencies(question, filters).length) {
     notes.push("Every price in foreign money must be followed by its ringgit value in brackets, in any language, such as 40 baht (≈RM 5). The sources already give it beside each price: copy both. Cite the source titled \"Exchange rates\" once. Its rates are from today or the last working day.");
