@@ -25,10 +25,11 @@ function room() {
   const edge = 48;
   const box = $("map").getBoundingClientRect();
   const beside = $("answer").closest("main").getBoundingClientRect();
-  const search = $("ask").closest("header").getBoundingClientRect();
+  const title = document.querySelector("header").getBoundingClientRect();
+  const dock = $("ask").getBoundingClientRect();
   const overlay = getComputedStyle($("map")).position === "fixed";
   if (!overlay) return { top: 64, bottom: 56, left: 40, right: 112 };
-  return { top: Math.min(search.bottom + 56, box.height / 2), bottom: edge, left: edge, right: Math.min(box.right - beside.left + edge, box.width / 2) };
+  return { top: title.bottom + 56, bottom: Math.min(box.bottom - dock.top + 24, box.height / 2), left: edge, right: Math.min(box.right - beside.left + edge, box.width / 2) };
 }
 
 export async function setup(tools) {
@@ -81,6 +82,11 @@ export function shape(blocks) {
 
 export function asked() {
   [found, about, pins, shown] = [null, "", [], ""];
+}
+
+export function reset() {
+  asked();
+  showDestinations();
 }
 
 export function changed(state, { done }) {

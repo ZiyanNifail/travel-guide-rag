@@ -15,24 +15,26 @@
   :root { --desk: #12333c; --page: #1b2428; --ink: #edf2f4; --soft: #a9b8bf; --line: #3b4a51; --accent: #a5bfff; --mark: #2b3f72; --brand: #ff9a7d; --lift: 0 6px 24px rgb(0 0 0 / 0.5); }
 }
 
-body { display: grid; grid-template-columns: minmax(0, 42.25rem) minmax(0, 1fr) clamp(22rem, 31vw, 28rem); grid-template-rows: auto minmax(0, 1fr); gap: 1.5rem; height: 100vh; height: 100dvh; padding: 1.5rem; overflow: hidden; }
+body { display: grid; grid-template-columns: minmax(0, 1fr) clamp(22rem, 31vw, 28rem); grid-template-rows: auto minmax(0, 1fr); gap: 1.5rem; height: 100vh; height: 100dvh; padding: 1.5rem 1.5rem 2.25rem; overflow: hidden; }
 .card { position: relative; z-index: 1; background: var(--page); border-radius: 18px; box-shadow: var(--lift); }
-header { grid-area: 1 / 1; padding: 0.875rem 1.125rem 1rem; }
-.bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.25rem; margin-bottom: 0.375rem; }
+header { grid-area: 1 / 1; justify-self: start; padding: 0.75rem 1.125rem; }
+header.card { z-index: 2; }
+.bar { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.25rem 1.25rem; }
 h1 { margin-right: auto; font-size: 1.375rem; font-weight: 700; color: var(--brand); }
 #stats { font-size: 0.9375rem; color: var(--soft); }
-.box { display: flex; gap: 0.625rem; align-items: flex-end; }
-#question { flex: 1; min-width: 0; padding: 0.625rem 0.125rem; background: none; border: 0; border-bottom: 3px solid var(--ink); border-radius: 0; font-size: 1.3125rem; font-weight: 600; line-height: 1.35; }
+#ask { grid-area: 2 / 1; align-self: end; justify-self: center; position: relative; max-width: 44rem; padding: 0.75rem 0.875rem; background: var(--page); box-shadow: var(--lift); }
+#question { flex: 1; min-width: 0; padding: 0.625rem 0.5rem; background: none; border: 0; font-size: 1.1875rem; font-weight: 600; line-height: 1.45; }
 #question::placeholder { font-weight: 400; }
-#question:focus-visible { outline: none; border-color: var(--brand); }
-#submit { min-height: 3rem; border-radius: 12px; font-size: 1.125rem; }
-.progress { position: absolute; inset: -4px 0 auto; border-radius: 2px; }
-.controls { display: flex; flex-wrap: wrap; gap: 0.5rem 1rem; margin-top: 0.875rem; }
-.controls:not(:has(.pick:not([hidden]))) { display: none; }
-.pick select { max-width: 9rem; }
+#question:focus-visible { outline: none; }
+#ask:focus-within { outline: 3px solid var(--brand); }
+#fresh { border-radius: 12px; }
+#submit { border-radius: 12px; font-size: 1.125rem; }
+.progress { inset: 0 1.125rem auto; }
+@media (min-width: 40.001rem) { .pick select { max-width: 8rem; } }
 
-main { grid-area: 1 / 3 / 3 / 3; align-self: start; max-height: 100%; overflow-y: auto; padding: 1.125rem 1.25rem; overscroll-behavior: contain; scrollbar-width: thin; }
+main { grid-area: 1 / 2 / 3 / 2; align-self: start; max-height: 100%; overflow-y: auto; padding: 1.125rem 1.25rem; overscroll-behavior: contain; scrollbar-width: thin; }
 #start h2, .prose .lead { font-size: 1.5rem; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
+#asked { width: fit-content; max-width: 90%; margin: 0 0 1.125rem auto; padding: 0.5rem 0.875rem; background: var(--mark); border-radius: 16px 16px 4px 16px; font-size: 1.0625rem; font-weight: 500; line-height: 1.4; text-wrap: pretty; }
 .examples { margin-top: 0.5rem; }
 .examples button { font-size: 1.0625rem; }
 .prose .lead { padding-bottom: 0.875rem; border-bottom: 1px solid var(--line); text-wrap: pretty; }
@@ -81,29 +83,26 @@ footer { margin-top: 1.25rem; padding-top: 0.875rem; border-top: 1px solid var(-
 .town:is(button:hover, .on) span { background: var(--g0); color: #fff; }
 .nameless:not(:hover, :focus-visible, .on) span { visibility: hidden; }
 
-#zoom { position: absolute; left: 1.5rem; bottom: 3.75rem; display: grid; background: var(--page); border-radius: 10px; box-shadow: var(--lift); }
+#zoom { position: absolute; left: 1.5rem; top: 6rem; display: grid; background: var(--page); border-radius: 10px; box-shadow: var(--lift); }
 #zoom button { width: 2.75rem; height: 2.75rem; background: none; border: 0; font-size: 1.375rem; line-height: 1; }
 #zoom button + button { border-top: 1px solid var(--line); }
-#credit { position: absolute; left: 1.5rem; bottom: 1.5rem; padding: 0.25rem 0.625rem; background: var(--page); border-radius: 6px; font-size: 0.8125rem; }
+#credit { position: absolute; left: 1.5rem; bottom: 0.375rem; padding: 0 0.5rem; background: var(--page); border-radius: 6px; font-size: 0.75rem; }
 #credit a { color: inherit; }
 
 @media (min-width: 56.001rem) and (max-width: 75rem) {
   body { grid-template-columns: minmax(0, 1fr) clamp(20rem, 38vw, 26rem); }
-  main { grid-area: 1 / 2 / 3 / 2; }
 }
 @media (max-width: 56rem) {
-  body { display: block; height: auto; min-height: 100vh; padding: 0; overflow: visible; background: var(--page); }
+  body { display: flex; flex-direction: column; gap: 0; height: auto; min-height: 100vh; min-height: 100dvh; padding: 0; overflow: visible; background: var(--page); }
   .card { border-radius: 0; box-shadow: none; }
-  header { padding: 0.875rem 1.125rem; }
-  #map { position: relative; height: 46vh; background: var(--desk); }
-  .asked .controls { display: none; }
-  #credit { left: 0.5rem; bottom: 0.5rem; font-size: 0.75rem; }
+  header { justify-self: auto; padding: 0.75rem 1.125rem; }
+  #map { position: relative; flex: none; height: 38vh; background: var(--desk); }
+  #ask { position: sticky; align-self: stretch; max-width: none; padding: 0.625rem 1.125rem 0.75rem; border-top: 1px solid var(--line); box-shadow: none; }
+  #ask:focus-within { outline: none; border-color: var(--brand); }
+  #credit { left: 0.5rem; bottom: 0.5rem; }
   #zoom { left: auto; right: 0.75rem; top: 0.75rem; bottom: auto; }
-  main { max-height: none; overflow: visible; padding: 1.25rem 1.125rem 2rem; }
+  main { flex: 1; align-self: stretch; max-height: none; overflow: visible; padding: 1.25rem 1.125rem 2rem; }
 }
 @media (max-width: 34rem) {
-  .pick { flex: 1 1 45%; }
-  .pick select { flex: 1; }
-  #submit { min-width: 4.5rem; padding-inline: 1rem; }
   .town span { font-size: 0.75rem; padding: 0.125rem 0.375rem; }
 }
