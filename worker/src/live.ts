@@ -119,8 +119,8 @@ export function days({ properties: { timeseries } }: Forecast, hoursAhead: numbe
   return [...found].filter(([, day], i) => day.high > -Infinity && (i === 0 || day.hours >= 18));
 }
 
-const dated = (date: string) =>
-  new Date(date).toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" }).replace(",", "");
+const written = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
+const dated = (date: string) => written.format(new Date(date)).replace(",", "");
 
 /** 10 and 20 mm a day are where climate scientists begin to count heavy and very heavy rain (the ETCCDI indices). */
 function describe({ low, high, rain, cloud, parts, thunder }: Day): string {
@@ -194,8 +194,11 @@ const loadRates = () => load<{ date: string; quote: string; rate: number }[], Ta
   `https://api.frankfurter.dev/v2/rates?base=MYR&quotes=${Object.keys(CURRENCIES).join()}`,
   (rows) => ({ date: rows.map((r) => r.date).sort()[0] ?? "", rates: Object.fromEntries(rows.filter((r) => r.rate > 0).map((r) => [r.quote, r.rate])) }), 60);
 
+// Making a formatter is slow, so each is made once.
+const [whole, cents, tiny] = [0, 2, 4].map((places) =>
+  new Intl.NumberFormat("en-US", { minimumFractionDigits: Math.min(places, 2), maximumFractionDigits: places }));
 const amount = (value: number): string =>
-  value.toLocaleString("en-US", value >= 100 || Number.isInteger(value) ? { maximumFractionDigits: 0 } : { minimumFractionDigits: 2, maximumFractionDigits: value < 0.1 ? 4 : 2 });
+  (value >= 100 || Number.isInteger(value) ? whole! : value < 0.1 ? tiny! : cents!).format(value);
 
 const NUMBER = "\\d{1,3}(?:[.,]\\d{3})+|\\d+(?:\\.\\d{1,2})?";
 const SCALE: Record<string, number> = { k: 1e3, thousand: 1e3, ribu: 1e3, million: 1e6, juta: 1e6 };
@@ -204,20 +207,42 @@ const FULL = new RegExp("^\\d{1,3}([.,]\\d{3})+$");
 const number = (digits: string, scale = "") =>
   Number(FULL.test(digits) ? digits.replace(/[.,]/g, "") : digits) * (SCALE[scale.toLowerCase()] ?? 1);
 
-/** Writes the ringgit after every price that a text gives in one currency, because the model is poor at sums.
- *  "40-60 baht" becomes "40-60 baht (about RM 5 to 7.50)", and "VND 50k" is read as 50,000. */
-export function inRinggit(text: string, code: string, rate: number, plainDollar = false): string {
+const PRICE = `(${NUMBER})\\s?(k|thousand|ribu|million|juta)?(?![A-Za-z\\d])`;
+const LETTER = /\p{L}/u;
+const lookup = (code: string, plainDollar: boolean) => {
   const { words, signs } = CURRENCIES[code]!;
-  const mark = [words, signs, ...(plainDollar ? ["(?<![A-Za-z])\\$"] : [])].filter(Boolean).join("|");
-  const some = `(${NUMBER})\\s?(k|thousand|ribu|million|juta)?(?![\\p{L}\\d])`;
-  const pair = `${some}(?:\\s?(?:-|–|to|hingga)\\s?(?:${mark})?\\s?${some})?`;
-  const before = new RegExp(`(?<![\\p{L}\\p{N}])(?:${mark})\\s?${pair}`, "giu");
-  const after = new RegExp(`(?<![\\p{L}\\p{N}.,])${pair}\\s?(?:${mark})(?![\\p{L}\\p{N}])`, "giu");
-  const add = (price: string, low: string, lowScale?: string, high?: string, highScale?: string) => {
-    const values = [number(low, lowScale ?? highScale), ...(high ? [number(high, highScale)] : [])].map((n) => amount(n / rate));
-    return `${price} (about RM ${values.join(" to ")})`;
-  };
-  return text.replace(before, add).replace(after, add);
+  const mark = [signs, words, ...(plainDollar ? ["\\$"] : [])].filter(Boolean).join("|");
+  const pair = `${PRICE}(?:\\s?(?:-|–|to|hingga)\\s?(?:${mark})?\\s?${PRICE})?`;
+  return { mark: new RegExp(mark, "gi"), after: new RegExp(`^\\s?${pair}`, "i"), before: new RegExp(`(?<![A-Za-z\\d.,])${pair}\\s?$`, "i") };
+};
+const lookups = new Map<string, ReturnType<typeof lookup>>();
+
+/** Writes the ringgit after every price that a text gives in one currency, because the model is poor at sums.
+ *  "40-60 baht" becomes "40-60 baht (≈ RM 5 to 7.50)", and "VND 50k" is read as 50,000.
+ *  It looks around each currency word, not at every number: a free Worker has 10 ms for a whole question. */
+export function inRinggit(text: string, code: string, rate: number, plainDollar = false): string {
+  const key = code + plainDollar;
+  if (!lookups.has(key)) lookups.set(key, lookup(code, plainDollar));
+  const { mark, after, before } = lookups.get(key)!;
+  let out = "";
+  let done = 0;
+  for (const { 0: found, index: start } of text.matchAll(mark)) {
+    const end = start + found.length;
+    const isWord = /[a-z]$/i.test(found);
+    if (start < done || LETTER.test(text[start - 1] ?? "") || (isWord && LETTER.test(text[end] ?? ""))) continue;
+    // "THB 40" and "$40" lead with the mark, "40 baht" ends with it, and "bus 12, THB 15" must not be read as 12.
+    const ahead = after.exec(text.slice(end, end + 45));
+    const behind = before.exec(text.slice(Math.max(done, start - 45), start));
+    const leads = ahead && (!behind || !isWord || text[end] !== " ") && !(isWord && found.length > 3);
+    const price = leads ? ahead : behind;
+    if (!price) continue;
+    const [, low, lowScale, high, highScale] = price;
+    const values = [number(low!, lowScale ?? highScale), ...(high ? [number(high, highScale)] : [])].map((n) => amount(n / rate));
+    const stop = leads ? end + price[0].length : end;
+    out += `${text.slice(done, stop)} (≈ RM ${values.join(" to ")})`;
+    done = stop;
+  }
+  return out + text.slice(done);
 }
 
 function rateSource(codes: string[], { date, rates }: Table, question: string): Hit {
@@ -256,9 +281,10 @@ export function live(question: string, filters: Filters): (hits: Hit[]) => Promi
   return async (hits) => {
     const [forecasts, table] = await Promise.all([weather, rates]);
     const known = codes.filter((code) => table?.rates[code]);
+    const quoted = [...new Set([...known, "USD", "EUR"])].filter((code) => table?.rates[code]); // guides everywhere quote these too
     return [
       ...forecasts.filter((hit) => hit !== null),
-      ...(table && known.length ? [rateSource(known, table, question), ...hits.map((hit) => priced(hit, known, table))] : hits),
+      ...(table && known.length ? [rateSource(known, table, question), ...hits.map((hit) => priced(hit, quoted, table))] : hits),
     ];
   };
 }
@@ -267,10 +293,10 @@ export function live(question: string, filters: Filters): (hits: Hit[]) => Promi
 export function liveNote(question: string, filters: Filters): string {
   const notes: string[] = [];
   if (wantsForecast(question) && towns(question, filters).length) {
-    notes.push("Sources titled \"Weather forecast\" are live. Use them for the days they list, name the day, and suit any plan to them. They say nothing about later dates: say so if asked. Without such a source, say that the forecast could not be loaded.");
+    notes.push("Sources titled \"Weather forecast\" are live. Use them for the days they list, name the day, and suit any plan to them. They say nothing about later dates: say so if asked. Do not call them out of date. Without such a source, say that the forecast could not be loaded.");
   }
   if (currencies(question, filters).length) {
-    notes.push("Every price in foreign money must be followed by its ringgit value in brackets, in any language, such as 40 baht (about RM 5). The sources already give it beside each price: copy both. Cite the source titled \"Exchange rates\" once. Its rates are from today or the last working day.");
+    notes.push("Every price in foreign money must be followed by its ringgit value in brackets, in any language, such as 40 baht (≈ RM 5). The sources already give it beside each price: copy both. Cite the source titled \"Exchange rates\" once. Its rates are from today or the last working day.");
   }
   return notes.join("\n");
 }
