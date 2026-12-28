@@ -114,6 +114,8 @@ describe("exchange rates", () => {
     ["Rp 50,000-75,000", "IDR", 5000, "Rp 50,000-75,000 (≈ RM 10 to 15)"],
     ["40 baht 5 minutes away, 15 THB 2 km on, bus 12, THB 16", "THB", 8, "40 baht (≈ RM 5) 5 minutes away, 15 THB (≈ RM 1.88) 2 km on, bus 12, THB 16 (≈ RM 2)"],
     ["Rooms VND 50,000 - VND 60,000", "VND", 5000, "Rooms VND 50,000 - VND 60,000 (≈ RM 10 to 12)"],
+    ["Cake 25-30,000 dong", "VND", 5000, "Cake 25-30,000 dong (≈ RM 5 to 6)"],
+    ["Room 500-1,000 baht", "THB", 8, "Room 500-1,000 baht (≈ RM 62.50 to 125)"],
     ["Open 9-17, bus 40, 12 bahtinov", "THB", 8, "Open 9-17, bus 40, 12 bahtinov"],
   ])("writes ringgit beside the prices: %s", (text, code, rate, expected) => expect(inRinggit(text, code, rate)).toBe(expected));
 

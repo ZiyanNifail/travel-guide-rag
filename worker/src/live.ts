@@ -237,7 +237,10 @@ export function inRinggit(text: string, code: string, rate: number, plainDollar 
     const price = leads ? ahead : behind;
     if (!price) continue;
     const [, low, lowScale, high, highScale] = price;
-    const values = [number(low!, lowScale ?? highScale), ...(high ? [number(high, highScale)] : [])].map((n) => amount(n / rate));
+    const to = high && number(high, highScale);
+    let from = number(low!, lowScale ?? highScale);
+    if (to && from < 1000 && from * 1000 <= to) from *= 1000; // "25-30,000 dong"
+    const values = [from, ...(to ? [to] : [])].map((n) => amount(n / rate));
     const stop = leads ? end + price[0].length : end;
     out += `${text.slice(done, stop)} (≈ RM ${values.join(" to ")})`;
     done = stop;
