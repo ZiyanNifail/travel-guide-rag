@@ -1,5 +1,6 @@
 {
   "countries": {
+    "Brunei": ["Brunei Darussalam"],
     "Cambodia": ["Kemboja", "Kamboja"],
     "Indonesia": [],
     "Laos": ["Lao PDR"],
@@ -69,10 +70,60 @@
       "aliases": ["Sarawak", "Bako", "Taman Negara Bako"],
       "articles": []
     },
+    "Genting Highlands": {
+      "country": "Malaysia",
+      "aliases": ["Genting"],
+      "articles": []
+    },
+    "Putrajaya": {
+      "country": "Malaysia",
+      "aliases": [],
+      "articles": []
+    },
+    "Pangkor": {
+      "country": "Malaysia",
+      "aliases": ["Pangkor Laut"],
+      "articles": []
+    },
+    "Kota Bharu": {
+      "country": "Malaysia",
+      "aliases": ["Kota Bahru", "Kelantan"],
+      "articles": []
+    },
+    "Kuala Terengganu": {
+      "country": "Malaysia",
+      "aliases": ["Terengganu"],
+      "articles": []
+    },
+    "Redang": {
+      "country": "Malaysia",
+      "aliases": ["Redang Island"],
+      "articles": []
+    },
+    "Sandakan": {
+      "country": "Malaysia",
+      "aliases": ["Sepilok"],
+      "articles": []
+    },
+    "Semporna": {
+      "country": "Malaysia",
+      "aliases": ["Sipadan", "Mabul"],
+      "articles": ["Sipadan", "Mabul"]
+    },
+    "Miri": {
+      "country": "Malaysia",
+      "aliases": ["Mulu", "Gunung Mulu", "Taman Negara Mulu", "Taman Negara Gunung Mulu"],
+      "articles": ["Gunung Mulu National Park"]
+    },
     "Singapore": {
       "country": "Singapore",
       "aliases": ["Singapura", "Sentosa", "SG"],
       "articles": ["Singapore/Balestier", "Singapore/Bugis", "Singapore/Chinatown", "Singapore/East Coast", "Singapore/Little India", "Singapore/Marina Bay", "Singapore/North and West", "Singapore/Orchard", "Singapore/Riverside", "Singapore/Sentosa and Harbourfront"]
+    },
+    "Bandar Seri Begawan": {
+      "country": "Brunei",
+      "aliases": ["BSB"],
+      "articles": []
     },
     "Bangkok": {
       "country": "Thailand",
@@ -89,6 +140,47 @@
       "aliases": ["Patong"],
       "articles": ["Patong", "Phuket Town"]
     },
+    "Krabi": {
+      "country": "Thailand",
+      "article": "Krabi Town",
+      "aliases": ["Krabi Town", "Ao Nang", "Railay", "Rai Leh"],
+      "articles": ["Ao Nang", "Rai Leh"]
+    },
+    "Ko Samui": {
+      "country": "Thailand",
+      "aliases": ["Koh Samui", "Samui"],
+      "articles": []
+    },
+    "Ko Phi Phi": {
+      "country": "Thailand",
+      "aliases": ["Koh Phi Phi", "Phi Phi", "Phi Phi Islands"],
+      "articles": []
+    },
+    "Ko Lanta": {
+      "country": "Thailand",
+      "aliases": ["Koh Lanta"],
+      "articles": []
+    },
+    "Hat Yai": {
+      "country": "Thailand",
+      "aliases": ["Haadyai", "Hadyai"],
+      "articles": []
+    },
+    "Pattaya": {
+      "country": "Thailand",
+      "aliases": [],
+      "articles": []
+    },
+    "Ayutthaya": {
+      "country": "Thailand",
+      "aliases": ["Ayuthaya"],
+      "articles": []
+    },
+    "Chiang Rai": {
+      "country": "Thailand",
+      "aliases": [],
+      "articles": []
+    },
     "Bali": {
       "country": "Indonesia",
       "aliases": ["Ubud", "Kuta", "Seminyak", "Canggu", "Sanur", "Uluwatu"],
@@ -98,6 +190,41 @@
       "country": "Indonesia",
       "aliases": ["Jogja", "Yogya", "Jogjakarta", "Borobudur", "Prambanan"],
       "articles": []
+    },
+    "Jakarta": {
+      "country": "Indonesia",
+      "aliases": [],
+      "articles": ["Jakarta/Central", "Jakarta/East", "Jakarta/North", "Jakarta/South", "Jakarta/West"]
+    },
+    "Bandung": {
+      "country": "Indonesia",
+      "aliases": [],
+      "articles": []
+    },
+    "Surabaya": {
+      "country": "Indonesia",
+      "aliases": [],
+      "articles": []
+    },
+    "Medan": {
+      "country": "Indonesia",
+      "aliases": [],
+      "articles": []
+    },
+    "Lake Toba": {
+      "country": "Indonesia",
+      "aliases": ["Danau Toba", "Toba", "Samosir"],
+      "articles": []
+    },
+    "Lombok": {
+      "country": "Indonesia",
+      "aliases": ["Gili Islands", "Gili Trawangan", "Gili Air", "Gili Meno"],
+      "articles": ["Gili Islands"]
+    },
+    "Labuan Bajo": {
+      "country": "Indonesia",
+      "aliases": ["Komodo"],
+      "articles": ["Komodo National Park"]
     },
     "Hanoi": {
       "country": "Vietnam",
@@ -114,12 +241,62 @@
       "aliases": ["Saigon", "HCMC", "Bandar Ho Chi Minh", "Bandaraya Ho Chi Minh", "Thanh pho Ho Chi Minh"],
       "articles": []
     },
+    "Da Nang": {
+      "country": "Vietnam",
+      "aliases": [],
+      "articles": []
+    },
+    "Hue": {
+      "country": "Vietnam",
+      "aliases": [],
+      "articles": []
+    },
+    "Nha Trang": {
+      "country": "Vietnam",
+      "aliases": [],
+      "articles": []
+    },
+    "Da Lat": {
+      "country": "Vietnam",
+      "aliases": [],
+      "articles": []
+    },
+    "Phu Quoc": {
+      "country": "Vietnam",
+      "aliases": [],
+      "articles": []
+    },
+    "Ha Long Bay": {
+      "country": "Vietnam",
+      "aliases": ["Ha Long"],
+      "articles": []
+    },
+    "Sa Pa": {
+      "country": "Vietnam",
+      "aliases": [],
+      "articles": []
+    },
     "Siem Reap": {
       "country": "Cambodia",
       "aliases": ["Angkor"],
       "articles": ["Angkor Archaeological Park"]
     },
+    "Phnom Penh": {
+      "country": "Cambodia",
+      "aliases": [],
+      "articles": []
+    },
     "Luang Prabang": {
+      "country": "Laos",
+      "aliases": [],
+      "articles": []
+    },
+    "Vientiane": {
+      "country": "Laos",
+      "aliases": [],
+      "articles": []
+    },
+    "Vang Vieng": {
       "country": "Laos",
       "aliases": [],
       "articles": []
@@ -128,6 +305,36 @@
       "country": "Philippines",
       "aliases": [],
       "articles": ["Manila/Binondo", "Manila/Ermita", "Manila/Intramuros", "Manila/Malate", "Manila/Quiapo", "Manila/Santa Cruz", "Manila/Southeast", "Manila/Tondo and San Nicolas", "Manila/University Belt"]
+    },
+    "Boracay": {
+      "country": "Philippines",
+      "aliases": [],
+      "articles": []
+    },
+    "Cebu City": {
+      "country": "Philippines",
+      "aliases": ["Cebu"],
+      "articles": []
+    },
+    "Bohol": {
+      "country": "Philippines",
+      "aliases": [],
+      "articles": []
+    },
+    "El Nido": {
+      "country": "Philippines",
+      "aliases": [],
+      "articles": []
+    },
+    "Coron": {
+      "country": "Philippines",
+      "aliases": [],
+      "articles": []
+    },
+    "Puerto Princesa": {
+      "country": "Philippines",
+      "aliases": ["Palawan"],
+      "articles": ["Palawan"]
     }
   }
 }

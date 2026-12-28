@@ -12,6 +12,21 @@ const CAPITALS = new Set(["KK", "SG"]);
 const STOP_BEFORE = /(?:tempat|hentian|stesen|pusat|kawasan)\s+$/i;
 const STOP_AFTER = /^\s+(?:bas|teksi|van|lori|kereta|keretapi|tren|trem|monorel|lrt|mrt|brt|komuter|feri|bot|awam|terdekat|terakhir|seterusnya|yang|ini|itu)(?!\p{L})/iu;
 
+/** Names that are also everyday words: "hue", "keadaan genting" (critical), "sapa" (who) and "sirap bandung" (a drink). */
+const WORDS = new Set(["hue", "genting", "sapa", "bandung", "medan", "coron", "toba"]);
+const DRINK_BEFORE = /(?:sirap|air|ais|teh|susu|soda)\s+$/i;
+/** "Medan" is also Malay for a square, as in "Medan Selera" (food court) and "Medan Tuanku". */
+const SQUARE_AFTER = /^\s+(?:selera|mara|tuanku|pasar|ikan|letak|kidd|merdeka|perang|niaga|portugis)(?!\p{L})/iu;
+
+/** Whether a name is used as something other than the place, going by its capital and the words around it. */
+function isWord(words: string, before: string, after: string): boolean {
+  const name = key(words);
+  if (!WORDS.has(name)) return false;
+  if (!/^\p{Lu}/u.test(words)) return true;
+  if (name === "sapa") return !before.trim() && !/\s/.test(words); // "Sapa boleh bantu?" starts with a capital too
+  return (name === "bandung" && DRINK_BEFORE.test(before)) || (name === "medan" && SQUARE_AFTER.test(after));
+}
+
 interface Place {
   name: string;
   country: string;
@@ -34,10 +49,11 @@ const PATTERN = new RegExp(`(?<![\\p{L}\\p{N}])(?:${ANY_NAME})(?![\\p{L}\\p{N}])
 /** The places a question names, in order, each with the words the visitor used. */
 export function mentions(question: string): { place: Place; words: string }[] {
   const found = new Map<Place, string>();
-  const plain = question.normalize("NFD").replace(/\p{M}/gu, ""); // "Hà Nội" becomes "Ha Noi"
+  const plain = question.normalize("NFD").replace(/\p{M}/gu, "").replace(/đ/g, "d").replace(/Đ/g, "D"); // "Đà Nẵng" becomes "Da Nang"
   for (const { 0: words, index } of plain.matchAll(PATTERN)) {
     if (key(words) === "perhentian" && (!words.startsWith("P") || STOP_BEFORE.test(plain.slice(0, index)) || STOP_AFTER.test(plain.slice(index + words.length)))) continue;
     if (CAPITALS.has(words.toUpperCase()) && !CAPITALS.has(words)) continue;
+    if (isWord(words, plain.slice(0, index), plain.slice(index + words.length))) continue;
     const place = BY_NAME.get(key(words))!;
     if (!found.has(place)) found.set(place, words);
   }

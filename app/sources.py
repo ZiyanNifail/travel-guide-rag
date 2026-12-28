@@ -52,6 +52,11 @@ class Article:
     country: str
 
 
+def main_article(name: str) -> str:
+    """The title of a destination's own article, where it is not the name: "Krabi" is only a list of articles."""
+    return PLACES.get(name, {}).get("article", name)
+
+
 def articles(names: Iterable[str] | None = None, country: str = "") -> list[Article]:
     """What to index: each destination's own article, then its districts. Everything unless `names` is given."""
     found = []
@@ -59,7 +64,7 @@ def articles(names: Iterable[str] | None = None, country: str = "") -> list[Arti
         if name not in PLACES and not country:
             raise SystemExit(f"{name} is not in {PLACES_FILE.name}. Give its country with --country.")
         place = PLACES.get(name, {"country": country, "articles": []})
-        found += [Article(title, name, place["country"]) for title in (name, *place["articles"])]
+        found += [Article(title, name, place["country"]) for title in (main_article(name), *place["articles"])]
     return found
 
 
