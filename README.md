@@ -48,6 +48,13 @@ Two live sources are added to an answer when the question calls for them (`worke
 - **Weather**: up to nine days for every destination, from [MET Norway's Locationforecast](https://api.met.no/weatherapi/locationforecast/2.0/documentation), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Its hourly figures are summed up by local day. [Its terms](https://api.met.no/doc/TermsOfService) ask that a site names itself in the `user-agent` and keeps replies until they expire.
 - **Exchange rates**: ringgit against 11 currencies, from central banks through [Frankfurter](https://frankfurter.dev). The Worker does the sums, so that the language model only copies them.
 
+Malaysian train and bus timetables answer "how do I get there" (`worker/src/transit.ts`). They come from the [GTFS files on data.gov.my](https://developer.data.gov.my/realtime-api/gtfs-static), licensed [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and need no key:
+
+- **Trains**: every KTMB train, and the LRT, MRT, monorail and BRT lines of Kuala Lumpur. The Worker works out the quickest way with up to four rides, short walks between stations included.
+- **Buses**: Rapid Penang, Rapid KL, and BAS.MY in Kangar, Alor Setar, Kota Bharu, Kuala Terengganu, Malacca, Johor Bahru and Kuching. It finds the direct buses to a stop, or describes a bus by its number.
+
+`python -m app.transit` downloads them, which takes about four minutes because data.gov.my allows four requests a minute, and writes `worker/public/transit`. Run it when an operator publishes a new timetable, then commit the files. After a timetable's last day the answers say that it has ended, and leave out KTMB's departure times.
+
 ## Set it up yourself
 
 You need a [Supabase](https://supabase.com) project, a [Cloudflare](https://dash.cloudflare.com) account and Node 24.
@@ -106,6 +113,7 @@ Both run offline. The Worker tests apply `db/schema.sql` to an in-memory Postgre
 - Answers are written by a small language model and can be wrong or leave something out. Read the linked section before relying on one.
 - Tables and side boxes in the guides are not indexed, because the API leaves them out of its plain text. That includes warning boxes, a few bus timetables and the embassy lists of Kuala Lumpur and Bangkok.
 - Bali and Phuket are split into many articles. Only Ubud, Kuta, Seminyak, Patong and Phuket Town are included besides the main ones.
+- The timetables hold no fares, no KLIA Ekspres and no long-distance buses. The files for buses in Ipoh and Seremban list no trips, so those are left out. Delays and closures are not known.
 - Places outside `places.json` are still found if a guide mentions them, but they do not get their own share of a comparison.
 
 ## Licence
