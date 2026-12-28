@@ -2,7 +2,7 @@
 
 Ask a travel question in English or Malay and get an answer from Wikivoyage's guides, with a link to the exact section each statement came from.
 
-**Live:** https://jalan-jalan.ziyannifail1011.workers.dev
+**Live:** https://jalan-jalan.nifail-rag.workers.dev
 
 It covers 24 destinations in Malaysia, Singapore, Thailand, Indonesia, Vietnam, Cambodia, Laos and the Philippines. Questions to try:
 
