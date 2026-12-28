@@ -26,6 +26,20 @@ describe("places named in a question", () => {
     ["Is Perhentian Island good in December?", ["Perhentian Islands"]],
     ["Bagaimana ke Perhentian dari Kuala Lumpur?", ["Perhentian Islands", "Kuala Lumpur"]],
     ["Compare Penang, Ipoh, Malacca, KL and Langkawi", ["Penang", "Ipoh", "Malacca", "Kuala Lumpur"]],
+    ["Krabi or Koh Samui in March?", ["Krabi", "Ko Samui"]],
+    ["Hatyai food", ["Hat Yai"]],
+    ["Đà Nẵng to Huế by train", ["Da Nang", "Hue"]],
+    ["Trekking from Hanoi to Sapa", ["Hanoi", "Sa Pa"]],
+    ["Sapa in January, how cold is it?", ["Sa Pa"]],
+    ["best time to visit sapa", ["Sa Pa"]],
+    ["hotel di genting", ["Genting Highlands"]],
+    ["makan apa di bandung", ["Bandung"]],
+    ["hanoi to hue train", ["Hanoi", "Hue"]],
+    ["Halong Bay cruise", ["Ha Long Bay"]],
+    ["Gili Trawangan or Komodo?", ["Lombok", "Labuan Bajo"]],
+    ["Medan and Danau Toba", ["Medan", "Lake Toba"]],
+    ["Apa yang best di Bandung?", ["Bandung"]],
+    ["Brunei for a weekend", ["Brunei"]],
   ])("%s", (question, expected) => expect(searched(question)).toEqual(expected));
 
   it("searches a whole country, in English or Malay, unless one of its places is named too", () => {
@@ -35,6 +49,12 @@ describe("places named in a question", () => {
   });
 
   it.each([
+    "Sapa boleh bantu saya?",        // "who", not Sa Pa
+    "Medan Selera terbaik?",         // "food court", not Medan
+    "Mana nak cari air bandung?",    // a drink
+    "ikut sapa pergi?",
+    "Is the situation genting?",
+    "What hue is the sea?",
     "Is it ok kk thanks",            // chat for "okay", not Kota Kinabalu
     "Stesen Sg Buloh",               // short for "sungai", not Singapore
     "Di mana perhentian bas?",       // "bus stop", not the Perhentian Islands

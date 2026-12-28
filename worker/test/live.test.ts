@@ -70,7 +70,8 @@ describe("the forecast", () => {
 
   it.each([
     ["Rain in KL or Bangkok?", {}, ["Kuala Lumpur", "Bangkok"]],
-    ["Rain in Vietnam?", {}, ["Hanoi", "Hoi An", "Ho Chi Minh City"]],
+    ["Rain in Vietnam?", {}, ["Hanoi", "Ho Chi Minh City", "Nha Trang", "Phu Quoc"]],
+    ["Rain in Laos?", {}, ["Luang Prabang", "Vientiane", "Vang Vieng"]],
     ["Will it rain?", { destination: "Bali" }, ["Bali"]],
     ["Will it rain?", {}, []],
   ])("covers the places asked about: %s", async (question, filters, expected) => {
@@ -104,7 +105,7 @@ describe("exchange rates", () => {
     ["How do I get to Bangkok?", {}, []],
   ])("%s", (question, filters, expected) => expect(currencies(question, filters)).toEqual(expected));
 
-  it("shows every neighbour's money when no place is named", () => expect(currencies("What is the exchange rate today?", {}).length).toBe(8));
+  it("shows every neighbour's money when no place is named", () => expect(currencies("What is the exchange rate today?", {}).length).toBe(9));
 
   it.each([
     ["Pad thai 40-60 baht", "THB", 8, "Pad thai 40-60 baht (≈RM 5 to 7.50)"],

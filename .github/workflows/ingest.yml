@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       destinations:
-        description: "Comma-separated Wikivoyage article titles (blank = all 24 built-in destinations)"
+        description: "Comma-separated Wikivoyage article titles (blank = all built-in destinations)"
         required: false
       country:
         description: "Country of destinations that are not in the built-in list"

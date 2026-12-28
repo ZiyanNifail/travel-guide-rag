@@ -16,7 +16,7 @@ from pathlib import Path
 import httpx
 
 from .http import request_with_retry
-from .sources import API, MIN_INTERVAL, PLACES, articles, new_client
+from .sources import API, MIN_INTERVAL, PLACES, articles, main_article, new_client
 
 log = logging.getLogger("app.places")
 OUT_DIR = Path(__file__).parent.parent / "worker" / "public" / "places"
@@ -123,11 +123,12 @@ def build(texts: dict[str, str]) -> tuple[list[dict], dict[str, list]]:
     """The index and the places of each destination, by its slug. The first listing of a name wins."""
     index, files = [], {}
     for name, place in PLACES.items():
-        middle = centre(texts[name])
+        own = main_article(name)
+        middle = centre(texts[own])
         if not middle:
-            raise RuntimeError(f"The article {name!r} has no position.")
+            raise RuntimeError(f"The article {own!r} has no position.")
         places: dict[str, list] = {}
-        for title in (name, *place["articles"]):
+        for title in (own, *place["articles"]):
             for label, east, north in listings(texts[title]):
                 if abs(east - middle[0]) > NEAR or abs(north - middle[1]) > NEAR:
                     log.warning("%s: %s is far away at %s, %s", name, label, north, east)

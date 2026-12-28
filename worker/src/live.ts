@@ -81,7 +81,7 @@ interface Forecast { properties: { timeseries: Step[] } }
 
 /** Hours ahead of UTC. None of these countries changes its clocks. Indonesia's zones meet just west of Bali. */
 const offset = ({ country, centre: [lon] }: Town): number =>
-  ["Malaysia", "Singapore", "Philippines"].includes(country) || (country === "Indonesia" && lon! > 114.4) ? 8 : 7;
+  ["Malaysia", "Singapore", "Brunei", "Philippines"].includes(country) || (country === "Indonesia" && lon! > 114.4) ? 8 : 7;
 
 interface Day { low: number; high: number; rain: number; hours: number; cloud: number[]; parts: Record<string, number>; thunder: boolean }
 
@@ -162,6 +162,7 @@ const CURRENCIES: Record<string, Currency> = {
   IDR: { name: "rupiah", words: "IDR|rupiah|Rp", signs: "Rp\\.?" },
   PHP: { name: "pesos", words: "PHP|pesos?|piso", signs: "₱" },
   SGD: { name: "Singapore dollars", words: "SGD|Singapore dollars?|dolar Singapura", signs: "S\\$" },
+  BND: { name: "Brunei dollars", words: "BND|Brunei dollars?|dolar Brunei", signs: "B\\$" },
   USD: { name: "US dollars", words: "USD|US dollars?|American dollars?|dolar Amerika", signs: "US\\$" },
   EUR: { name: "euros", words: "EUR|euros?", signs: "€" },
   GBP: { name: "British pounds", words: "GBP|British pounds?|pounds? sterling", signs: "£" },
@@ -169,7 +170,7 @@ const CURRENCIES: Record<string, Currency> = {
 };
 /** What the guides quote prices in. Cambodia uses US dollars beside its own money. */
 const SPENT: Record<string, string[]> = {
-  Thailand: ["THB"], Vietnam: ["VND"], Cambodia: ["USD", "KHR"], Laos: ["LAK"], Indonesia: ["IDR"], Philippines: ["PHP"], Singapore: ["SGD"],
+  Thailand: ["THB"], Vietnam: ["VND"], Cambodia: ["USD", "KHR"], Laos: ["LAK"], Indonesia: ["IDR"], Philippines: ["PHP"], Singapore: ["SGD"], Brunei: ["BND"],
 };
 const RATES = "exchange rates?|currency|currencies|convert|money changers?|kadar (?:per)?tukaran|mata wang|tukar (?:duit|wang)|pengurup wang";
 const MONEY = "RM ?[\\d,.]*|MYR|ringgit|prices?|costs?|how much|budgets?|cheap|cheapest|cheaper|expensive|afford|affordable|fares?|tickets?|fees?|spend|pay|harga|kos|bajet|murah|mahal|tambang|tiket|bayaran|berapa (?:harga|kos|tambang|tiket|bayaran|duit|ringgit|RM)";
@@ -183,7 +184,7 @@ export function currencies(question: string, filters: Filters): string[] {
   // "dong" is money and "Dong Xuan" is a market in Hanoi, so these words count only as they are written here.
   const named = Object.entries(CURRENCIES).filter(([, { words, signs }]) =>
     has(question, words.replace("|đồng|đ", ""), "u") || (signs && new RegExp(signs, "u").test(question))).map(([code]) => code);
-  if (!named.length && !here.has("SGD") && /\$|(?<!\p{L})dollars?(?!\p{L})/iu.test(question)) named.push("USD");
+  if (!named.length && !here.has("SGD") && !here.has("BND") && /\$|(?<!\p{L})dollars?(?!\p{L})/iu.test(question)) named.push("USD");
   const asksRate = has(question, RATES);
   if (!named.length && !asksRate && !has(question, MONEY)) return [];
   const all = [...new Set([...named, ...here])];
@@ -258,7 +259,7 @@ function rateSource(codes: string[], { date, rates }: Table, question: string): 
     const round = 10 ** Math.max(0, Math.ceil(Math.log10(rate)));
     return `RM 1 = ${amount(rate)} ${name} (${code}). ${[...ringgit.map((n) => `RM ${amount(n)} = ${amount(n * rate)} ${name}`), `${amount(round)} ${name} = RM ${amount(round / rate)}`].join("; ")}.`;
   });
-  const asked = codes.reduce((text, code) => inRinggit(text, code, rates[code]!, code === "USD" && !codes.includes("SGD")), question);
+  const asked = codes.reduce((text, code) => inRinggit(text, code, rates[code]!, code === (["SGD", "BND"].find((own) => codes.includes(own)) ?? "USD")), question);
   if (asked !== question) lines.push(`The question with its prices in ringgit: ${asked}`);
   return {
     id: "rates", score: 1,
@@ -269,7 +270,7 @@ function rateSource(codes: string[], { date, rates }: Table, question: string): 
 
 /** The passage as the model reads it, with ringgit beside each price. The card keeps the guide's own words. */
 function priced(hit: Hit, codes: string[], { rates }: Table): Hit {
-  const dollar = hit.metadata.country === "Singapore" ? "SGD" : "USD";
+  const dollar = hit.metadata.country === "Singapore" ? "SGD" : hit.metadata.country === "Brunei" ? "BND" : "USD";
   const text = String(hit.metadata.context ?? hit.content);
   const context = codes.reduce((so, code) => inRinggit(so, code, rates[code]!, code === dollar), text);
   return { ...hit, metadata: { ...hit.metadata, context } };

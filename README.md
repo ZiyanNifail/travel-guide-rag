@@ -4,7 +4,7 @@ Ask a travel question in English or Malay and get an answer from Wikivoyage's gu
 
 **Live:** https://jalan-jalan.nifail-rag.workers.dev
 
-It covers 24 destinations in Malaysia, Singapore, Thailand, Indonesia, Vietnam, Cambodia, Laos and the Philippines. Questions to try:
+It covers 65 destinations in Malaysia, Singapore, Brunei, Thailand, Indonesia, Vietnam, Cambodia, Laos and the Philippines. Questions to try:
 
 - Plan a 3-day food trip in Penang on a budget.
 - How do I get from KLIA to Kuala Lumpur city centre, and how much does it cost?
@@ -28,7 +28,7 @@ flowchart LR
 - **Passages are small, and the model reads what is around them.** Text is split into passages of up to 400 characters that never cross a heading. A listing stays whole up to 800 characters, so its price stays with its name. The search matches passages; the model gets the matched passage with its neighbours from the same section.
 - **Places are recognised by name**: "KL", "Melaka", "George Town", "Singapura", "Saigon", or a country in English or Malay. "KL or Malacca?" searches both guides with an equal share of passages from each, for up to four places. A country name searches all its destinations. The names are in `worker/src/places.json`.
 - **Your filter wins.** If the country filter says Thailand and you ask about Penang, the search stays in Thailand and the model is told to say so.
-- **Districts count as their city.** The listings of Kuala Lumpur, Bangkok, Singapore and Manila are in separate district articles. These are indexed under the city, as are George Town under Penang and Ubud under Bali.
+- **Districts count as their city.** The listings of Kuala Lumpur, Bangkok, Singapore and Manila are in separate district articles. These are indexed under the city, as are those of Jakarta, George Town under Penang, Ubud under Bali and Ao Nang under Krabi.
 - **Search runs inside Postgres**, in the function `wikivoyage_sea_search`. The Worker calls it once per question and drops passages that are too far from the question. If nothing is left, the page says so and no answer is written.
 - **Answers** come from low-cost hosted models on Cloudflare Workers AI and are streamed. They are told to use only the passages found, to cite each one, and to reply in the language of the question.
 - **Places in the answer get a pin on the map.** The page looks for the names of Wikivoyage's listings in the answer. Their positions are in `worker/public/places`, written by `python -m app.places`, so the search index holds none. A place without a position in the guide gets no pin.
@@ -39,7 +39,7 @@ flowchart LR
 - Wikivoyage text is licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The page credits Wikivoyage contributors, links every source to its article and section, and says that answers adapted from it are shared under the same licence. Keep that if you build on this.
 - Requests are made one at a time, 6.5 seconds apart, because Wikimedia allows 10 a minute to clients that do not name a contact. They wait when Wikimedia asks them to. [Its etiquette](https://www.mediawiki.org/wiki/API:Etiquette) asks for a contact: set `WIKI_USER_AGENT` to add yours.
 
-The index held 74 articles in 10,338 passages when measured on 23 December 2026 (3.3 million characters of guide text).
+The index held 128 articles in 16,558 passages when measured on 28 December 2026 (5.6 million characters of guide text).
 
 The map is drawn by [MapLibre](https://maplibre.org) from the free public tiles of [OpenFreeMap](https://openfreemap.org), with data © OpenStreetMap contributors. It needs no key. Visitors' browsers load the tiles from `tiles.openfreemap.org` directly; without them the page still answers.
 
