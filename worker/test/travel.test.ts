@@ -30,6 +30,11 @@ describe("places named in a question", () => {
     ["Hatyai food", ["Hat Yai"]],
     ["Đà Nẵng to Huế by train", ["Da Nang", "Hue"]],
     ["Trekking from Hanoi to Sapa", ["Hanoi", "Sa Pa"]],
+    ["Sapa in January, how cold is it?", ["Sa Pa"]],
+    ["best time to visit sapa", ["Sa Pa"]],
+    ["hotel di genting", ["Genting Highlands"]],
+    ["makan apa di bandung", ["Bandung"]],
+    ["hanoi to hue train", ["Hanoi", "Hue"]],
     ["Halong Bay cruise", ["Ha Long Bay"]],
     ["Gili Trawangan or Komodo?", ["Lombok", "Labuan Bajo"]],
     ["Medan and Danau Toba", ["Medan", "Lake Toba"]],
@@ -47,6 +52,7 @@ describe("places named in a question", () => {
     "Sapa boleh bantu saya?",        // "who", not Sa Pa
     "Medan Selera terbaik?",         // "food court", not Medan
     "Mana nak cari air bandung?",    // a drink
+    "ikut sapa pergi?",
     "Is the situation genting?",
     "What hue is the sea?",
     "Is it ok kk thanks",            // chat for "okay", not Kota Kinabalu

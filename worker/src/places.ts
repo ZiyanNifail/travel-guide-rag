@@ -12,19 +12,27 @@ const CAPITALS = new Set(["KK", "SG"]);
 const STOP_BEFORE = /(?:tempat|hentian|stesen|pusat|kawasan)\s+$/i;
 const STOP_AFTER = /^\s+(?:bas|teksi|van|lori|kereta|keretapi|tren|trem|monorel|lrt|mrt|brt|komuter|feri|bot|awam|terdekat|terakhir|seterusnya|yang|ini|itu)(?!\p{L})/iu;
 
-/** Names that are also everyday words: "hue", "keadaan genting" (critical), "sapa" (who) and "sirap bandung" (a drink). */
-const WORDS = new Set(["hue", "genting", "sapa", "bandung", "medan", "coron", "toba"]);
+/** "Sirap bandung" is a drink. */
 const DRINK_BEFORE = /(?:sirap|air|ais|teh|susu|soda)\s+$/i;
-/** "Medan" is also Malay for a square, as in "Medan Selera" (food court) and "Medan Tuanku". */
+/** "Medan" is also Malay for a square, as in "medan selera" (food court) and "Medan Tuanku". */
 const SQUARE_AFTER = /^\s+(?:selera|mara|tuanku|pasar|ikan|letak|kidd|merdeka|perang|niaga|portugis)(?!\p{L})/iu;
+/** "Keadaan genting" is a critical state. */
+const CRITICAL_BEFORE = /(?:keadaan|situasi|situation|saat|tahap|kes|is|sangat|very)\s+(?:the\s+)?$/i;
+/** "Sapa" is also Malay for "who", as in "sapa boleh bantu?". */
+const WHO_AFTER = /^\s*(?:$|\?|(?:ada|akan|baru|belum|biasa|boleh|bos|buat|cakap|dah|di|dia|guna|ingat|jual|kata|kat|kau|kenal|lagi|mahu|mau|nak|nama|ni|pakai|pernah|pergi|punya|rasa|saja|sini|suka|tahu|tau|tinggal|tu|yang)(?!\p{L}))/iu;
+const TO_PLACE = /(?:^|\s)(?:in|to|from|and|or|visit|near|around|vs)\s+$/i;
 
-/** Whether a name is used as something other than the place, going by its capital and the words around it. */
+/** Whether a name is used as an everyday word and not as the place, going by its capital and the words around it. */
 function isWord(words: string, before: string, after: string): boolean {
-  const name = key(words);
-  if (!WORDS.has(name)) return false;
-  if (!/^\p{Lu}/u.test(words)) return true;
-  if (name === "sapa") return !before.trim() && !/\s/.test(words); // "Sapa boleh bantu?" starts with a capital too
-  return (name === "bandung" && DRINK_BEFORE.test(before)) || (name === "medan" && SQUARE_AFTER.test(after));
+  const small = !/^\p{Lu}/u.test(words);
+  switch (key(words)) {
+    case "bandung": return DRINK_BEFORE.test(before);
+    case "medan": return SQUARE_AFTER.test(after);
+    case "genting": return small && CRITICAL_BEFORE.test(before);
+    case "hue": return small && !TO_PLACE.test(before);
+    case "sapa": return !/\s/.test(words) && !TO_PLACE.test(before) && (small || !before.trim()) && (WHO_AFTER.test(after) || !!before.trim());
+    default: return false;
+  }
 }
 
 interface Place {
