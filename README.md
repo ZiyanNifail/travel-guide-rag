@@ -39,7 +39,7 @@ flowchart LR
 - Wikivoyage text is licensed [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The page credits Wikivoyage contributors, links every source to its article and section, and says that answers adapted from it are shared under the same licence. Keep that if you build on this.
 - Requests are made one at a time, 6.5 seconds apart, because Wikimedia allows 10 a minute to clients that do not name a contact. They wait when Wikimedia asks them to. [Its etiquette](https://www.mediawiki.org/wiki/API:Etiquette) asks for a contact: set `WIKI_USER_AGENT` to add yours.
 
-The index held 74 articles in 10,338 passages when measured on 23 December 2026 (3.3 million characters of guide text).
+The index held 128 articles in 16,558 passages when measured on 28 December 2026 (5.6 million characters of guide text).
 
 The map is drawn by [MapLibre](https://maplibre.org) from the free public tiles of [OpenFreeMap](https://openfreemap.org), with data © OpenStreetMap contributors. It needs no key. Visitors' browsers load the tiles from `tiles.openfreemap.org` directly; without them the page still answers.
 
