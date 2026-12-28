@@ -64,7 +64,7 @@ describe("the forecast", () => {
     vi.setSystemTime("2026-12-28T17:30:00Z"); // already Tuesday
     vi.stubGlobal("fetch", services());
     const [source] = await live("Will it rain in Melaka?", {})([]);
-    expect(source!.content).toContain("Today there is Tuesday 29 December 2026.\nRest of today, Tuesday 29 December");
+    expect(source!.content).toContain("Today there is Tuesday 29 December 2026. This forecast ends on Tuesday 5 January 2027.\nRest of today, Tuesday 29 December");
     expect(source!.content).not.toContain("Monday 28 December");
   });
 

@@ -121,6 +121,7 @@ export function days({ properties: { timeseries } }: Forecast, hoursAhead: numbe
 
 const written = new Intl.DateTimeFormat("en-GB", { weekday: "long", day: "numeric", month: "long", timeZone: "UTC" });
 const dated = (date: string) => written.format(new Date(date)).replace(",", "");
+const full = (date: string) => `${dated(date)} ${date.slice(0, 4)}`;
 
 /** 10 and 20 mm a day are where climate scientists begin to count heavy and very heavy rain (the ETCCDI indices). */
 function describe({ low, high, rain, cloud, parts, thunder }: Day): string {
@@ -139,13 +140,13 @@ async function forecast(town: Town): Promise<Hit | null> {
   const found = await load<Forecast, [string, Day][]>(
     `https://api.met.no/weatherapi/locationforecast/2.0/compact?lat=${lat}&lon=${lon}`, (body) => days(body, ahead), 30);
   const today = new Date(Date.now() + ahead * 3_600_000).toISOString().slice(0, 10);
-  const lines = (found ?? []).filter(([date]) => date >= today)
-    .map(([date, day]) => `${date === today ? `Rest of today, ${dated(date)}` : dated(date)}: ${describe(day)}.`);
+  const coming = (found ?? []).filter(([date]) => date >= today);
+  const lines = coming.map(([date, day]) => `${date === today ? `Rest of today, ${dated(date)}` : dated(date)}: ${describe(day)}.`);
   if (!lines.length) return null;
   const title = `Weather forecast for ${town.name}`;
   return {
     id: `weather:${town.file}`, score: 1,
-    content: `${title} | From MET Norway, local dates. Today there is ${dated(today)} ${today.slice(0, 4)}.\n${lines.join("\n")}`,
+    content: `${title} | From MET Norway, local dates. Today there is ${full(today)}. This forecast ends on ${full(coming.at(-1)![0])}.\n${lines.join("\n")}`,
     metadata: { title, url: `https://www.yr.no/en/forecast/daily-table/${lat},${lon}`, destination: town.name, country: town.country, heading: "Forecast by MET Norway" },
   };
 }
@@ -296,7 +297,7 @@ export function live(question: string, filters: Filters): (hits: Hit[]) => Promi
 export function liveNote(question: string, filters: Filters): string {
   const notes: string[] = [];
   if (wantsForecast(question) && towns(question, filters).length) {
-    notes.push("Sources titled \"Weather forecast\" are live. Use them for the days they list, name the day, and suit any plan to them. Suggest only places whose hours in the sources include that weekday. They say nothing about later dates: say so if asked. Do not call them out of date. Without such a source, say that the forecast could not be loaded.");
+    notes.push("Sources titled \"Weather forecast\" are live. Use them for the days they list, name the day, and suit any plan to them. Suggest only places whose hours in the sources include that weekday. For a later date, say that the forecast does not reach it yet, then give what the guides say about the usual weather. Do not call them out of date. Without such a source, say that the forecast could not be loaded.");
   }
   if (currencies(question, filters).length) {
     notes.push("Every price in foreign money must be followed by its ringgit value in brackets, in any language, such as 40 baht (≈RM 5). The sources already give it beside each price: copy both. Cite the source titled \"Exchange rates\" once. Its rates are from today or the last working day.");
