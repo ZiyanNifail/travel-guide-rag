@@ -18,7 +18,7 @@ async function load<T, R>(url: string, digest: (body: T) => R, minutes: number):
   if (old && old.until > Date.now()) return old.value as R;
   try {
     const resp = await fetch(url, {
-      headers: { "user-agent": "jalan-jalan-travel-guide/1.0", accept: "application/json" },
+      headers: { "user-agent": "jalan-jalan/1.0 (+https://jalan-jalan.nifail-rag.workers.dev)", accept: "application/json" },
       signal: AbortSignal.timeout(TIMEOUT_MS),
       cf: { cacheEverything: true, cacheTtlByStatus: { "200-299": minutes * 60, "300-599": 0 } },
     } as RequestInit);
