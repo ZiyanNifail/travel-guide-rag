@@ -6,7 +6,7 @@ import type { AppSpec, Env, Hit, Stats } from "./core/types";
 import { live, liveNote } from "./live";
 import { countryOf, scope } from "./places";
 
-const TABLE = "wikivoyage_sea_next"; // PREVIEW ONLY: put back before merging
+const TABLE = "wikivoyage_sea";
 /** Divides evenly between two, three or four places. With the text around each passage this is about 2,500 tokens. */
 const PASSAGES = 12;
 /** Lowest cosine similarity worth showing. Related bge-m3 pairs score about 0.5 to 0.85, unrelated ones 0.25 to 0.35. */
