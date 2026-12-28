@@ -19,6 +19,7 @@ Keep prices, currencies, phone numbers and opening hours exactly as the sources 
 When the question compares places, cover each of them.
 For safety, visas or health, also tell travellers to check official government advice.`,
   filters: ["country", "destination", "section"],
+  daily: { name: "jalan-jalan", visitor: 15, site: 80 },
   async retrieve(env, question, filters) {
     const home = filters.destination && countryOf(filters.destination);
     if (home && filters.country && home !== filters.country) {
